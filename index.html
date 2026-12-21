@@ -25,8 +25,8 @@
         <li><a href="#about">About</a></li>
         <li><a href="#projects">Projects</a></li>
         <li><a href="#skills">Skills</a></li>
-        <li><a href="#experience">Experience</a></li>
         <li><a href="#education">Education</a></li>
+        <li><a href="#experience">Experience</a></li>
         <li><a href="#contact">Contact</a></li>
         <li><a class="nav-resume" href="Addison_Gregory_Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a></li>
       </ul>
@@ -64,10 +64,11 @@
           <p class="where">University of Florida, B.S. Computer Science, expected Dec. 2028, with a Certificate in AI Fundamentals and Applications</p>
 
           <div class="jump" role="list">
+            <a role="listitem" href="#approach">How I work</a>
             <a role="listitem" href="#projects">Projects</a>
             <a role="listitem" href="#skills">Skills</a>
-            <a role="listitem" href="#experience">Experience</a>
             <a role="listitem" href="#education">Education</a>
+            <a role="listitem" href="#experience">Experience</a>
             <a role="listitem" class="solid" href="Addison_Gregory_Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
             <a role="listitem" class="solid" href="#contact">Contact me</a>
           </div>
@@ -75,16 +76,29 @@
       </div>
     </section>
 
+    <!-- HOW I WORK -->
+    <section id="approach" class="band approach">
+      <div class="wrap">
+        <h2>How I work</h2>
+        <ul class="habits">
+          <li><h3>Check the data first</h3><p>I found and fixed two data leaks in my spam filter before trusting its score.</p></li>
+          <li><h3>Know when it doesn’t know</h3><p>My poker card reader says “unknown” instead of guessing: 0 confident misreads in 14,400 trials.</p></li>
+          <li><h3>Keep models small</h3><p>My 0.9 MB spam model matched DistilBERT’s quality at 1/300 the size.</p></li>
+          <li><h3>Ship it, with tests</h3><p>Live demos, APIs and desktop apps, backed by CI.</p></li>
+        </ul>
+      </div>
+    </section>
+
     <!-- PROJECTS -->
-    <section id="projects" class="band">
+    <section id="projects">
       <div class="wrap">
         <h2>Projects</h2>
-        <p class="lede">Two independent ML systems, a neural network from my AI course, and the programming projects that got me here.</p>
+        <p class="lede">Machine learning first. Open any project’s full write-up for the details the resume leaves out.</p>
 
         <article class="project">
           <header>
             <h3>Poker Vision &amp; Decision Engine</h3>
-            <p class="when">Sep. 2026 – present</p>
+            <p class="when">Sep. 2026 – present, independent</p>
           </header>
           <p class="summary">A Windows desktop app that reads a Red Dead Redemption 2 poker table from one screenshot and recommends fold, call or raise. It replaces manual card entry with computer vision. The player makes every decision, and the app never touches game memory or sends input.</p>
           <ul class="stats">
@@ -92,16 +106,32 @@
             <li><strong>0.084 → 0.017</strong> calibration error (ECE)</li>
             <li><strong>150×</strong> faster equity estimates, within 1.2 points MAE</li>
           </ul>
-          <ul class="points">
-            <li>Trained a PyTorch CNN and benchmarked it against an OpenCV baseline.</li>
-            <li>Wrote a Monte Carlo equity engine from scratch.</li>
-            <li>Calibrated the CNN with temperature scaling and conformal prediction, so it abstains instead of guessing.</li>
-            <li>Deployed with ONNX INT8 quantization and Windows CI.</li>
-          </ul>
           <figure>
             <img src="assets/poker-card-reader.jpg" alt="Four steps of the card reader: crop the community-card row, split it into five slots, cut out rank and suit masks, and accept a card only when both match clearly" loading="lazy" width="1100" height="902">
-            <figcaption>How the screenshot reader turns a row of cards into readings, and answers “unknown” when a match isn’t clear.</figcaption>
+            <figcaption>The first version of the screenshot reader, which answers “unknown” when a match isn’t clear. A PyTorch CNN now does the reading.</figcaption>
           </figure>
+          <details>
+            <summary>Full write-up</summary>
+            <h4>The decision engine</h4>
+            <ul class="points">
+              <li>Card and deck models with input validation, and a best-5-of-7 hand evaluator covering all 10 hand types.</li>
+              <li>A Monte Carlo equity engine written from scratch, against 1 to 5 opponents (5,000 simulations by default).</li>
+              <li>Pot odds and stack-aware recommendations that explain their reasoning.</li>
+              <li>Unit tests and versioned releases.</li>
+            </ul>
+            <h4>Reading the table</h4>
+            <ul class="points">
+              <li>The first reader used color masks and template matching. Matching only the rank and suit symbols spread similarity scores apart, from 0.82–0.96 to 0.12–0.77, which made right and wrong matches easy to tell apart. It also cut the templates needed from 52 to 17.</li>
+              <li>A PyTorch CNN with separate rank and suit heads now does the reading. It’s trained on augmented synthetic images and benchmarked against the OpenCV baseline.</li>
+              <li>Temperature scaling and conformal prediction let the CNN abstain instead of guessing. Unclear cards go to the user for review.</li>
+            </ul>
+            <h4>Making it fast and shippable</h4>
+            <ul class="points">
+              <li>A neural approximation of the equity engine that runs 150× faster, within 1.2 points MAE.</li>
+              <li>ONNX export with INT8 quantization, run with ONNX Runtime.</li>
+              <li>Windows CI with accuracy checks.</li>
+            </ul>
+          </details>
           <ul class="tags" aria-label="Tools">
             <li>Python</li><li>PyTorch</li><li>OpenCV</li><li>ONNX Runtime</li><li>pytest</li><li>GitHub Actions</li>
           </ul>
@@ -111,27 +141,44 @@
         <article class="project">
           <header>
             <h3>SMS Spam Filter</h3>
-            <p class="when">Dec. 2026</p>
+            <p class="when">Dec. 2026, independent</p>
           </header>
-          <p class="summary">An end-to-end text classifier taken from raw data to deployment: a live Streamlit demo, a Dockerized FastAPI REST API and a command-line tool.</p>
+          <p class="summary">A text classifier I took from raw data to deployment, on my own. It runs as a live Streamlit demo, a Dockerized FastAPI REST API and a command-line tool. The idea came from my Discrete Structures professor.</p>
           <ul class="stats">
             <li><strong>0.969 / 0.954</strong> precision and recall on held-out data (F1 0.962)</li>
-            <li><strong>57%</strong> less missed spam in cross-validation</li>
-            <li><strong>1/300</strong> the size of DistilBERT at matching quality (0.9 MB, 2.4 ms per message)</li>
-          </ul>
-          <ul class="points">
-            <li>Found and fixed two data leaks with grouped splitting.</li>
-            <li>Implemented Naive Bayes from scratch and engineered character n-gram TF-IDF features from error analysis.</li>
-            <li>Benchmarked against fine-tuned DistilBERT.</li>
-            <li>Covered with 45 pytest tests in GitHub Actions CI.</li>
-          </ul>
-          <ul class="tags" aria-label="Tools">
-            <li>Python</li><li>scikit-learn</li><li>Hugging Face</li><li>FastAPI</li><li>Docker</li><li>Streamlit</li>
+            <li><strong>125 of 131</strong> spam messages caught, with 4 of 904 real messages flagged</li>
+            <li><strong>0.9 MB</strong> model at 2.4 ms per message, 1/300 the size of DistilBERT</li>
           </ul>
           <figure>
             <img src="assets/spam-filter-demo.jpg" alt="The Streamlit demo classifying a prize-scam text as spam, with tables of the words that pushed the score toward spam" loading="lazy" width="987" height="920">
             <figcaption>The live demo explains each prediction with the words that pushed it toward spam or not spam.</figcaption>
           </figure>
+          <details>
+            <summary>Full write-up</summary>
+            <h4>Data</h4>
+            <ul class="points">
+              <li>UCI SMS Spam Collection: 5,574 messages, 5,171 after removing duplicates, split into 4,136 for training and 1,035 for testing.</li>
+              <li>Fixed two data leaks: removed a placeholder token that only appeared in real messages, and grouped 98 near-duplicate spam templates so copies never span train and test. Released the fix as v3.</li>
+            </ul>
+            <h4>Modeling</h4>
+            <ul class="points">
+              <li>Wrote Multinomial Naive Bayes from scratch and matched scikit-learn’s predictions on all 1,035 test messages.</li>
+              <li>Compared Naive Bayes, logistic regression and a linear SVM with 5-fold cross-validation. Logistic regression went from 0.937 to 0.941 F1 once I fixed over-regularization.</li>
+              <li>Error analysis led me to character n-gram TF-IDF features. They cut missed spam from 53 to 23 of 522 in cross-validation and raised recall at 98% precision from 0.898 to 0.956.</li>
+              <li>Tested heavier models: sentence embeddings (0.910 F1, worse), an embeddings blend (+0.014, below the +0.02 bar I set, for 763 MB more), and fine-tuned DistilBERT (average precision 0.987 vs. 0.980, at 300× the size and 10× the CPU time). DistilBERT’s threshold missed 28 spam messages to my model’s 6.</li>
+              <li>Studied its limits: precision fell to 0.478 on emails from the Enron-Spam corpus, and I looked at dialect bias and modern phishing gaps.</li>
+            </ul>
+            <h4>Engineering</h4>
+            <ul class="points">
+              <li>A Streamlit app with per-word explanations, and a FastAPI service with <code>/predict</code>, <code>/model</code> and <code>/health</code> endpoints.</li>
+              <li>A non-root Docker image with a health check, and a JSON command-line tool.</li>
+              <li>45 pytest tests, including CheckList-style behavioral tests, and GitHub Actions CI with Ruff and a live Docker prediction check.</li>
+              <li>A model card, an experiment log, 8 notebooks and releases v1.0 through v3.4.</li>
+            </ul>
+          </details>
+          <ul class="tags" aria-label="Tools">
+            <li>Python</li><li>scikit-learn</li><li>Hugging Face</li><li>FastAPI</li><li>Docker</li><li>Streamlit</li>
+          </ul>
           <p class="links"><a href="https://spam-filter-kc3k5rgcdbxzpxgbs4p7gd.streamlit.app/" target="_blank" rel="noopener">Try the live demo</a><a href="https://github.com/addiegregory/spam-filter" target="_blank" rel="noopener">Code on GitHub</a></p>
         </article>
 
@@ -140,15 +187,20 @@
             <h3>Handwritten Letter Recognition</h3>
             <p class="when">Nov. 2026, AI Fundamentals course</p>
           </header>
-          <p class="summary">A neural network that classifies handwritten letters across 26 classes, where ambiguous handwriting makes accurate recognition hard.</p>
+          <p class="summary">A multilayer perceptron that classifies handwritten letters across 26 classes, where ambiguous handwriting makes accurate recognition hard.</p>
           <ul class="stats">
             <li><strong>87.78%</strong> accuracy on a 10,000-image held-out test set</li>
+            <li><strong>60,000</strong> EMNIST training images, 28 × 28 pixels</li>
           </ul>
-          <ul class="points">
-            <li>Trained a multilayer perceptron on 60,000 EMNIST images, tuning width, depth and iterations through controlled experiments.</li>
-            <li>Diagnosed misclassifications with a confusion matrix.</li>
-            <li>Extended the model to real scanned handwriting with a preprocessing pipeline: blur, crop, center, resize, normalize.</li>
-          </ul>
+          <details>
+            <summary>Full write-up</summary>
+            <ul class="points">
+              <li>The best model had 5 hidden layers of 100 neurons and trained for 50 iterations. Training accuracy was 94.49%, and loss fell from 1.17 to 0.17.</li>
+              <li>Ran controlled comparisons. Doubling a single hidden layer from 50 to 100 neurons added 2.07 points, while doubling iterations from 20 to 40 added only 0.52.</li>
+              <li>Used a confusion matrix to find where it struggled. The biggest single mix-up was 95 i’s read as l’s.</li>
+              <li>Built a preprocessing pipeline for real scanned handwriting: blur, crop, center, resize to 28 × 28, normalize, plus blank-space detection.</li>
+            </ul>
+          </details>
           <ul class="tags" aria-label="Tools">
             <li>Python</li><li>Neural networks</li><li>EMNIST</li>
           </ul>
@@ -156,21 +208,35 @@
 
         <article class="project">
           <header>
-            <h3>TGA Image Processor</h3>
-            <p class="when">Nov. 2026</p>
+            <h3>Sea Turtle Conservation AI</h3>
+            <p class="when">Oct. 2026, AI Fundamentals course</p>
           </header>
-          <p class="summary">A command-line image processor that reads and writes 24-bit TGA files through binary I/O, with chainable pixel-level operations: multiply, screen and overlay blending, channel extraction and scaling, and rotation.</p>
+          <p class="summary">A three-part project applying AI to sea turtle conservation, trained on UF’s HiPerGator supercomputer: image classification, regression and chatbot evaluation.</p>
+          <ul class="stats">
+            <li><strong>4-class</strong> CNN species classifier with 2,001,867 parameters</li>
+            <li><strong>1.3 and 1.8 kg</strong> errors on two known-weight test turtles</li>
+          </ul>
+          <details>
+            <summary>Full write-up</summary>
+            <ul class="points">
+              <li>Labeled photos in Make Sense and trained a 4-class CNN. It got 2 of 3 unseen test photos right.</li>
+              <li>Trained an AutoKeras regression model (2,280 parameters) that predicts a turtle’s weight from its species and shell size.</li>
+              <li>Rated a chatbot’s answers on a 4-star relevance scale and tested it with child-friendly questions.</li>
+              <li>Recommended sending low-confidence classifications to human review.</li>
+            </ul>
+          </details>
           <ul class="tags" aria-label="Tools">
-            <li>C++17</li><li>Binary file I/O</li><li>Make</li>
+            <li>CNNs</li><li>AutoKeras</li><li>UF HiPerGator</li><li>Make Sense</li>
           </ul>
         </article>
 
-        <h3 class="more-title">More projects</h3>
+        <h3 class="more-title">Programming foundations</h3>
+        <p class="more-lede">Course projects in C++ and Python, where I learned the data structures, file formats and image handling that my ML work builds on.</p>
         <dl class="more">
-          <div><dt>Sea Turtle Conservation AI</dt><dd>AI Fundamentals course project on UF’s HiPerGator: a 4-class CNN species classifier, a weight regression model and a chatbot evaluation.</dd></div>
+          <div><dt>TGA Image Processor</dt><dd>C++17. Reads and writes 24-bit TGA images through binary I/O, with chainable multiply, subtract, screen and overlay blending, channel operations and rotation, clamped to 0–255.</dd></div>
+          <div><dt>RLE Image Encoder</dt><dd>Python. Lossless run-length encoding and decoding, cutting file size 14–70% on five sample images.</dd></div>
           <div><dt>Minesweeper</dt><dd>C++17, SFML 3 and CMake. Config-driven boards, recursive reveal, a pausable timer and a saved top-5 leaderboard.</dd></div>
           <div><dt>Sudoku</dt><dd>Python and Pygame, team of 4. Puzzles generated by randomized recursive backtracking, with three difficulty levels and sketch mode.</dd></div>
-          <div><dt>RLE Image Encoder</dt><dd>Python. Lossless run-length encoding and decoding, cutting file size 14–70% on five sample images.</dd></div>
           <div><dt>Pakudex</dt><dd>Python. An object-oriented collection manager with capacity limits, stat calculation, evolution and sorting.</dd></div>
           <div><dt><a href="https://github.com/addiegregory/EarthInSpace" target="_blank" rel="noopener">Earth in Space</a></dt><dd>C++17 and SFML 3. A 2D scene drawn entirely from code-built shapes with layered rendering.</dd></div>
         </dl>
@@ -179,17 +245,95 @@
     </section>
 
     <!-- SKILLS -->
-    <section id="skills">
+    <section id="skills" class="band">
       <div class="wrap">
         <h2>Skills</h2>
-        <dl class="skills">
-          <div><dt>Languages</dt><dd>Python, C++, JavaScript, MATLAB</dd></div>
-          <div><dt>ML and data</dt><dd>PyTorch, scikit-learn, Hugging Face Transformers, TensorFlow/Keras, ONNX Runtime, pandas, NumPy, Matplotlib, ensemble methods, PCA and clustering, RNNs, embeddings and RAG, prompt design</dd></div>
-          <div><dt>Computer vision</dt><dd>OpenCV, Pillow, CNNs, image preprocessing, template matching, calibration and conformal prediction</dd></div>
-          <div><dt>Deployment and MLOps</dt><dd>FastAPI, Docker, Streamlit, GitHub Actions CI, DVC, pytest, UF HiPerGator (HPC)</dd></div>
-          <div><dt>Tools</dt><dd>Git and GitHub, Jupyter, Ruff, CMake, Claude Code</dd></div>
-          <div><dt>Certifications</dt><dd>Project Management Ready, Project Management Institute (Nov. 2024)</dd></div>
-        </dl>
+        <p class="lede">Each skill shows where I’ve used it, so you can see what’s backed by finished work and what I’m learning now.</p>
+        <div class="skill-table" role="table" aria-label="Skills and where I used them">
+          <div class="sk-row sk-head" role="row">
+            <span role="columnheader">Area</span><span role="columnheader">Used in finished projects</span><span role="columnheader">Learning in Spring 2027</span>
+          </div>
+          <div class="sk-row" role="row">
+            <span role="rowheader">Machine learning</span>
+            <span role="cell">scikit-learn, logistic regression, linear SVMs, Naive Bayes from scratch, TF-IDF, grouped and stratified cross-validation, threshold tuning <em>(spam filter)</em>; regression and supervised classification <em>(sea turtle)</em></span>
+            <span role="cell">Ensembles, decision trees, PCA, clustering, scikit-learn pipelines</span>
+          </div>
+          <div class="sk-row" role="row">
+            <span role="rowheader">Deep learning and NLP</span>
+            <span role="cell">PyTorch CNNs <em>(poker)</em>; DistilBERT fine-tuning and sentence-transformers <em>(spam filter)</em>; MLPs <em>(letter recognition)</em>; CNNs and AutoKeras on HiPerGator <em>(sea turtle)</em></span>
+            <span role="cell">RNNs, autoencoders, transformers, embeddings, RAG, LLM evaluation</span>
+          </div>
+          <div class="sk-row" role="row">
+            <span role="rowheader">Computer vision</span>
+            <span role="cell">OpenCV, template matching, color masks, synthetic augmentation, calibration, conformal prediction <em>(poker)</em>; image preprocessing <em>(letter recognition)</em>; image annotation <em>(sea turtle)</em>; binary image I/O and pixel operations <em>(TGA)</em></span>
+            <span role="cell">ml5.js real-time models</span>
+          </div>
+          <div class="sk-row" role="row">
+            <span role="rowheader">Evaluation</span>
+            <span role="cell">Precision, recall, F1, PR curves, leakage checks, domain-shift testing <em>(spam filter)</em>; calibration error, risk-coverage curves, reliability diagrams <em>(poker)</em>; confusion matrices and loss curves <em>(letter recognition)</em></span>
+            <span role="cell">Hypothesis tests, ROC</span>
+          </div>
+          <div class="sk-row" role="row">
+            <span role="rowheader">Deployment and MLOps</span>
+            <span role="cell">FastAPI, Docker, Streamlit, GitHub Actions CI, model cards, experiment logs <em>(spam filter)</em>; ONNX Runtime, INT8 quantization, DVC, Windows CI <em>(poker)</em>; UF HiPerGator HPC <em>(sea turtle)</em></span>
+            <span role="cell"></span>
+          </div>
+          <div class="sk-row" role="row">
+            <span role="rowheader">Software engineering</span>
+            <span role="cell">Python, C++, MATLAB, Git and GitHub, releases, pytest, Ruff, CMake, Make, object-oriented design, command-line tools, Jupyter, pandas, NumPy, Matplotlib</span>
+            <span role="cell">Data structures and algorithms, JavaScript (p5.js)</span>
+          </div>
+          <div class="sk-row" role="row">
+            <span role="rowheader">Math</span>
+            <span role="cell">Linear algebra, discrete math, probability, Monte Carlo simulation</span>
+            <span role="cell">Algorithms and complexity</span>
+          </div>
+        </div>
+        <p class="small cert">Certification: Project Management Ready, Project Management Institute (Nov. 2024)</p>
+      </div>
+    </section>
+
+    <!-- EDUCATION -->
+    <section id="education">
+      <div class="wrap">
+        <h2>Education</h2>
+        <div class="schools">
+          <article>
+            <h3>University of Florida</h3>
+            <p class="org">Gainesville, FL, Summer 2026 – expected Dec. 2028</p>
+            <p>B.S. in Computer Science, with a Certificate in AI Fundamentals and Applications (expected Summer 2027). I plan to continue into UF’s combined B.S./M.S. program.</p>
+            <p class="gpa">GPA 3.88 / 4.00</p>
+            <p class="small">Member of the Data Science and Informatics (DSI) club since Aug. 2026</p>
+          </article>
+          <article>
+            <h3>Santa Fe College</h3>
+            <p class="org">Gainesville, FL, Aug. 2025 – Apr. 2026</p>
+            <p>Associate of Arts, graduated with High Distinction</p>
+            <p class="small">Florida Bright Futures Medallion Scholarship (2024–present). Dean’s List at Santa Fe College (Fall 2025, Spring 2026) and Hillsborough College (Spring 2025).</p>
+          </article>
+        </div>
+
+        <h3 class="more-title">ML-related coursework</h3>
+        <div class="courses">
+          <div>
+            <h4>Completed</h4>
+            <dl>
+              <div><dt>Artificial Intelligence Fundamentals</dt><dd>Supervised learning, regression, CNN image classification, MLPs and chatbot evaluation. Source of my letter recognition and sea turtle projects.</dd></div>
+              <div><dt>Computational Linear Algebra</dt><dd>Eigenvalues, orthogonality, least squares and stochastic matrices, in MATLAB.</dd></div>
+              <div><dt>Discrete Structures</dt><dd>Logic, counting, combinatorics and probability.</dd></div>
+              <div><dt>Programming Fundamentals 1 and 2</dt><dd>Python, then C++ with object-oriented design, data structures and file handling.</dd></div>
+            </dl>
+          </div>
+          <div>
+            <h4>Spring 2027</h4>
+            <dl>
+              <div><dt>Applied Machine Learning Systems</dt><dd>scikit-learn pipelines, cross-validation, ensembles, SVMs, PCA, clustering, CNNs, RNNs and transformers, with 3 individual GitHub projects.</dd></div>
+              <div><dt>Data Structures &amp; Algorithms</dt><dd>Trees, heaps, hashing, graphs, greedy and dynamic programming, and complexity.</dd></div>
+              <div><dt>Foundations of Business Analytics &amp; AI</dt><dd>Embeddings, CNNs, transformers, LLMs, retrieval and agentic systems, and AI governance.</dd></div>
+              <div><dt>Interactive Modeling &amp; Animation 1</dt><dd>p5.js, image processing and ml5.js real-time models.</dd></div>
+            </dl>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -197,7 +341,7 @@
     <section id="experience" class="band">
       <div class="wrap">
         <h2>Experience</h2>
-        <p class="lede">All of my work history is with A Kid’s Place of Tampa Bay, a nonprofit in Brandon, FL that supports foster children.</p>
+        <p class="lede">All of my work history is with A Kid’s Place of Tampa Bay, a nonprofit in Brandon, FL that supports foster children: three summers as a volunteer, then two and a half years on staff.</p>
         <ol class="timeline">
           <li>
             <p class="when">Dec. 2022 – Apr. 2025</p>
@@ -205,10 +349,10 @@
               <h3>Retail Sales Associate, part-time</h3>
               <p class="org">A Kid’s Place Thrift Store, Brandon, FL</p>
               <ul class="points">
-                <li>Opened and closed the store, reconciling about $800 a day across about 68 transactions in Clover.</li>
-                <li>Redesigned donation sorting and storage, cutting time-to-floor from weeks to 2 days or less.</li>
-                <li>Helped rework the floor layout as daily sales grew from about $300–500 to about $800.</li>
-                <li>Planned sale events that brought in $1,500+ per day, and trained 3 new volunteers across every store role.</li>
+                <li>Trusted to open and close the store, reconciling about $800 a day across about 68 transactions against sold inventory in Clover.</li>
+                <li>Redesigned donation sorting and storage. Donations of 1 to 8 trash bags at a time went from taking weeks to reach the floor to 2 days or less.</li>
+                <li>Helped rework the floor layout and plan sales as daily sales grew from about $300–500 to about $800. Sale events brought in $1,500+ per day.</li>
+                <li>Trained and led 3 new volunteers across every store role, especially donation sorting.</li>
               </ul>
             </div>
           </li>
@@ -228,13 +372,6 @@
         <h3 class="more-title">Leadership and service</h3>
         <ol class="timeline">
           <li>
-            <p class="when">Aug. 2026 – present</p>
-            <div>
-              <h3>Member, Data Science and Informatics (DSI) club</h3>
-              <p class="org">University of Florida</p>
-            </div>
-          </li>
-          <li>
             <p class="when">Aug. 2023 – Jan. 2025</p>
             <div>
               <h3>Peer Tutor, National Honor Society</h3>
@@ -250,7 +387,7 @@
               <h3>Concertmaster, Tri-M Music Honor Society</h3>
               <p class="org">Newsome High School, Lithia, FL</p>
               <ul class="points">
-                <li>Led the violin section in rehearsals and helped organize 12 concerts and outreach events, including performances at local schools.</li>
+                <li>Led the violin section in rehearsals and helped organize 12 concerts and outreach events, including performances at local schools, All-County events and festivals.</li>
               </ul>
             </div>
           </li>
@@ -258,30 +395,8 @@
       </div>
     </section>
 
-    <!-- EDUCATION -->
-    <section id="education">
-      <div class="wrap">
-        <h2>Education</h2>
-        <div class="schools">
-          <article>
-            <h3>University of Florida</h3>
-            <p class="org">Gainesville, FL, expected Dec. 2028</p>
-            <p>B.S. in Computer Science, with a Certificate in AI Fundamentals and Applications (expected Summer 2027)</p>
-            <p class="gpa">GPA 3.88 / 4.00</p>
-            <p class="small"><strong>Coursework:</strong> Artificial Intelligence Fundamentals, Computational Linear Algebra, Discrete Structures, Programming Fundamentals 1 and 2. Spring 2027: Applied Machine Learning Systems, Data Structures and Algorithms.</p>
-          </article>
-          <article>
-            <h3>Santa Fe College</h3>
-            <p class="org">Gainesville, FL, Aug. 2025 – Apr. 2026</p>
-            <p>Associate of Arts, graduated with High Distinction</p>
-            <p class="small"><strong>Honors:</strong> Florida Bright Futures Medallion Scholarship (2024–present), Dean’s List (Fall 2025, Spring 2026)</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
     <!-- CONTACT -->
-    <section id="contact" class="band contact">
+    <section id="contact" class="contact">
       <div class="wrap">
         <h2>Contact</h2>
         <p class="lede">The best way to reach me is email. I’m happy to talk about internships, projects or anything ML.</p>

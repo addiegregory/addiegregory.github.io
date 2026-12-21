@@ -217,3 +217,50 @@ section { padding: clamp(3.5rem, 7vw, 5.5rem) 0; }
 .project figcaption { font-size: .9rem; color: #4c5a50; margin-top: .45rem; font-style: italic; }
 .links a + a { margin-left: 1.5rem; }
 .more dt a { color: var(--forest); }
+
+/* How I work: four short habits in a row */
+.approach { padding: clamp(2.5rem, 5vw, 3.5rem) 0; }
+.approach h2 { margin-bottom: 1.25rem; }
+.habits { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1.25rem 1.75rem; }
+.habits li { border-top: 3px solid var(--pine); padding-top: .7rem; }
+.habits h3 { font-size: 1.15rem; margin-bottom: .3rem; }
+.habits p { margin: 0; font-size: .97rem; color: #34443a; line-height: 1.5; }
+
+/* Expandable write-ups */
+.project details { margin: 0 0 1rem; border-top: 1px solid var(--lichen); border-bottom: 1px solid var(--lichen); }
+.project summary {
+  cursor: pointer; padding: .7rem 0; font-weight: 700; color: var(--pine);
+  list-style: none; display: flex; align-items: center; gap: .5rem;
+}
+.project summary::-webkit-details-marker { display: none; }
+.project summary::before { content: "+"; font: 700 1.2rem/1 var(--sans); width: 1rem; }
+.project details[open] summary::before { content: "−"; }
+.project summary:hover { color: var(--bark); }
+.project details > :last-child { margin-bottom: 1rem; }
+.project h4 { font: 700 1rem var(--sans); color: var(--bark); margin: .6rem 0 .35rem; }
+code { font-size: .92em; background: var(--fern); padding: .05rem .3rem; border-radius: 4px; }
+.more-lede { max-width: 62ch; color: #3d4b41; margin-top: -.4rem; }
+
+/* Skills table */
+.skill-table { border-top: 1px solid var(--lichen); }
+.sk-row { display: grid; grid-template-columns: 180px minmax(0, 1.7fr) minmax(0, 1fr); gap: 1.5rem; padding: 1rem 0; border-bottom: 1px solid var(--lichen); }
+.sk-head { font-weight: 700; color: var(--bark); font-size: .95rem; padding: .6rem 0; }
+.sk-row [role="rowheader"] { font-family: var(--serif); font-weight: 650; font-size: 1.12rem; color: var(--pine); line-height: 1.3; }
+.sk-row em { font-style: normal; color: var(--bark); font-weight: 500; }
+.cert { margin-top: 1.25rem; }
+
+/* Coursework */
+.courses { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; }
+.courses h4 { font: 700 1rem var(--sans); color: var(--bark); margin: 0 0 .5rem; }
+.courses dl { margin: 0; }
+.courses dl div { border-top: 1px solid var(--lichen); padding: .7rem 0; }
+.courses dt { font-weight: 700; }
+.courses dd { margin: .15rem 0 0; font-size: .97rem; color: #3d4b41; }
+
+@media (max-width: 760px) {
+  .sk-row { grid-template-columns: 1fr; gap: .35rem; }
+  .sk-head { display: none; }
+  .sk-row [role="cell"]:nth-of-type(3):not(:empty)::before { content: "Learning in Spring 2027: "; font-weight: 700; color: var(--bark); }
+  .sk-row [role="cell"]:empty { display: none; }
+  .courses { grid-template-columns: 1fr; gap: 1.5rem; }
+}

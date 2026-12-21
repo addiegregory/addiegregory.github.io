@@ -7,9 +7,11 @@ I'm Addison Gregory, a computer science student at the University of Florida wor
 ## What's on the site
 
 - **About:** who I am and what I'm looking for (a Summer 2027 ML or computer vision internship)
-- **Projects:** featured ML work, including a poker computer vision and decision engine and a deployed SMS spam filter, plus my programming projects
-- **Skills, Experience and Education:** taken from my resume
-- **Contact:** email, GitHub, LinkedIn and a resume PDF
+- **How I work:** four habits behind my results, each with an example
+- **Projects:** full write-ups of my ML work (a poker computer vision and decision engine, a deployed SMS spam filter, handwritten letter recognition, and a sea turtle conservation AI), plus my programming foundations
+- **Skills:** each skill linked to the project where I used it
+- **Education:** UF and Santa Fe College, with my ML-related coursework
+- **Experience and contact:** work history, leadership, email, GitHub, LinkedIn and a resume PDF
 
 ## How it's built
 
