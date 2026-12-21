@@ -1,24 +1,26 @@
 # addiegregory.github.io
 
-Personal website of Addison Gregory: plain HTML, CSS and a little JavaScript, with no build step. Hosted free on GitHub Pages.
+Source for my personal website: **[addiegregory.github.io](https://addiegregory.github.io)**
 
-## Files
+I'm Addison Gregory, a computer science student at the University of Florida working toward a career as a machine learning engineer. The site collects my projects, skills, experience and resume in one place.
 
-- `index.html`: all page content
-- `style.css`: colors, fonts and layout (the palette is at the top)
-- `script.js`: mobile menu and the highlighted tab while scrolling
-- `Addison_Gregory_Resume.pdf`: the resume the Resume tab links to
-- `assets/`: background pattern, favicon and project images
+## What's on the site
 
-## Add a photo
+- **About:** who I am and what I'm looking for (a Summer 2027 ML or computer vision internship)
+- **Projects:** featured ML work, including a poker computer vision and decision engine and a deployed SMS spam filter, plus my programming projects
+- **Skills, Experience and Education:** taken from my resume
+- **Contact:** email, GitHub, LinkedIn and a resume PDF
 
-Save a square photo as `assets/photo.jpg`. It replaces the "AG" circle automatically.
+## How it's built
 
-## Publish
+Plain HTML, CSS and a little JavaScript, with no framework or build step, hosted free on GitHub Pages.
 
-1. On GitHub, create a new **public** repository named exactly `addiegregory.github.io`.
-2. Choose **Add file → Upload files**, drag in everything in this folder (keep the `assets` folder), and commit.
-3. Go to **Settings → Pages**. Under "Build and deployment", set Source to **Deploy from a branch**, Branch to **main**, folder **/ (root)**, then save.
-4. After a minute or two, the site is live at https://addiegregory.github.io.
+- `index.html`: page content
+- `style.css`: layout, fonts and a forest-green and brown palette
+- `script.js`: mobile menu and the tab that highlights as you scroll
+- `assets/`: photo, project images, favicon and the topographic contour background (generated in Python from smoothed noise)
+- `Addison_Gregory_Resume.pdf`: resume linked from the site
 
-To update the site later, edit or re-upload a file and commit. Changes go live within a few minutes.
+## Updating
+
+Edit a file (or upload a replacement with the same name) and commit to `main`. GitHub Pages redeploys within a few minutes.
