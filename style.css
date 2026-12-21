@@ -219,7 +219,7 @@ section { padding: clamp(3.5rem, 7vw, 5.5rem) 0; }
 .more dt a { color: var(--forest); }
 
 /* How I work: four short habits in a row */
-.approach { padding: clamp(2.5rem, 5vw, 3.5rem) 0; }
+.approach { padding: clamp(2.5rem, 5vw, 3.5rem) 0; border-bottom: 1px solid var(--lichen); }
 .approach h2 { margin-bottom: 1.25rem; }
 .habits { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1.25rem 1.75rem; }
 .habits li { border-top: 3px solid var(--pine); padding-top: .7rem; }
@@ -264,3 +264,7 @@ code { font-size: .92em; background: var(--fern); padding: .05rem .3rem; border-
   .sk-row [role="cell"]:empty { display: none; }
   .courses { grid-template-columns: 1fr; gap: 1.5rem; }
 }
+
+/* Timeline dots and code chips sit on whichever background their section has */
+section:not(.band) .timeline > li > div::before { box-shadow: 0 0 0 3px var(--sage); }
+.band code { background: var(--sage); }
