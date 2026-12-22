@@ -90,7 +90,7 @@
           <li><h3>Check the data first</h3><p>I found and fixed two data leaks in my spam filter before trusting its score.</p></li>
           <li><h3>Start with a baseline</h3><p>I benchmark simple models before heavier ones. My 0.9 MB spam model matched DistilBERT at 1/300 the size.</p></li>
           <li><h3>Let errors guide the next step</h3><p>Error analysis led me to character n-gram features that cut missed spam from 53 to 23.</p></li>
-          <li><h3>Know when it doesn’t know</h3><p>My poker card reader abstains instead of guessing: 0 confident misreads in 14,400 trials.</p></li>
+          <li><h3>Know when it doesn’t know</h3><p>My poker card CNN is calibrated to ask when it’s unsure instead of guessing.</p></li>
         </ul>
       </div>
     </section>
@@ -106,42 +106,60 @@
             <h3>Poker Vision &amp; Decision Engine</h3>
             <p class="when">Sep. 2026 – present, independent</p>
           </header>
-          <p class="summary">A Windows desktop app that reads a Red Dead Redemption 2 poker table from one screenshot and recommends fold, call or raise. It replaces manual card entry with computer vision. The player makes every decision, and the app never touches game memory or sends input.</p>
+          <p class="summary">A tool that reads Red Dead Redemption 2 poker cards from screenshots and recommends fold, call or raise, replacing manual card entry. A neural network reads the cards after training only on synthetic ones, and a Monte Carlo equity engine makes the recommendation. When the reader isn’t sure, it asks instead of guessing. The tool only takes screenshots: it never reads game memory or sends input to the game.</p>
           <ul class="stats">
-            <li><strong>71% → 96%</strong> card coverage, with 0 confident misreads in 14,400 stress trials</li>
-            <li><strong>0.084 → 0.017</strong> calibration error (ECE)</li>
-            <li><strong>150×</strong> faster equity estimates, within 1.2 points MAE</li>
+            <li><strong>100% vs. 84%</strong> of 2,000 mildly damaged copies of real cards read, CNN vs. an OpenCV template baseline</li>
+            <li><strong>7 of 7</strong> different real game cards read correctly, after training on 420,000 synthetic cards and no real ones</li>
+            <li><strong>380×</strong> faster simulation, and a neural equity model within 0.66 points</li>
           </ul>
           <figure>
-            <img src="assets/poker-card-reader.jpg" alt="Four steps of the card reader: crop the community-card row, split it into five slots, cut out rank and suit masks, and accept a card only when both match clearly" loading="lazy" width="1100" height="902">
-            <figcaption>The first version of the screenshot reader, which answers “unknown” when a match isn’t clear. A PyTorch CNN now does the reading.</figcaption>
+            <img src="assets/poker-synthetic-to-real.jpg" alt="Top row: seven synthetic training cards with varied typefaces, colors and blur. Bottom row: seven real game cards, each read correctly by the network with at least 98 percent confidence." loading="lazy" width="1100" height="561">
+            <figcaption>Trained only on drawn cards like the top row, the network read every real game card in the bottom row with at least 98% confidence.</figcaption>
           </figure>
           <details>
             <summary>Full write-up</summary>
+            <h4>Reading the cards with a CNN</h4>
+            <ul class="points">
+              <li>Generated synthetic cards by drawing ranks from 76 open-licensed typeface families above suit symbols, varying color, wear, blur, noise and alignment. Each epoch trains on 30,000 new cards, 420,000 in total.</li>
+              <li>A small PyTorch network (704,769 parameters) with a rank head and a suit head covers all 52 cards.</li>
+              <li>Typefaces are split into train, validation and test sets with no overlap. On 20,000 cards in unseen typefaces, the top guess is right 97.5% of the time.</li>
+              <li>Three training runs with different seeds all read every real card view (13 of 13).</li>
+              <li>When a user corrects a card, the crop is saved as new training data.</li>
+            </ul>
+            <h4>Knowing when to ask</h4>
+            <ul class="points">
+              <li>Temperature scaling calibrates the confidence. A risk-controlled abstention threshold decides when to answer, and split conformal prediction offers a shortlist when it asks.</li>
+              <li>It answers 94.3% of cards in unseen typefaces, and only 0.26% of those answers are wrong.</li>
+              <li>Under harsh damage it reads 66% of real cards, against 4% for the template baseline, with 1 wrong answer in 2,000.</li>
+              <li>The model card reports where these guarantees fall short. On new typefaces the error rate is 0.26%, against a 0.2% target.</li>
+            </ul>
+            <h4>The template-matching baseline</h4>
+            <ul class="points">
+              <li>An OpenCV reader for the community cards returns a card only when both rank and suit match clearly. Otherwise it answers “unknown”. It made 0 confident errors in 14,400 synthetic damaged-card trials.</li>
+              <li>Matching only the rank and suit symbols, instead of whole cards, spread similarity scores apart (from 0.82–0.96 to 0.12–0.77) and cut the templates needed from 52 to 17.</li>
+            </ul>
             <h4>The decision engine</h4>
             <ul class="points">
-              <li>Card and deck models with input validation, and a best-5-of-7 hand evaluator covering all 10 hand types.</li>
-              <li>A Monte Carlo equity engine written from scratch, against 1 to 5 opponents (5,000 simulations by default).</li>
-              <li>Pot odds and stack-aware recommendations that explain their reasoning.</li>
-              <li>Unit tests and versioned releases.</li>
+              <li>A Monte Carlo equity engine simulates opponent hands and board cards against 1 to 5 opponents, then weighs equity against pot odds.</li>
+              <li>Vectorizing it in NumPy made it about 380× faster. It still matches the original evaluator and the known count of every five-card hand.</li>
+              <li>A neural equity model distilled from three million simulated situations averages 0.66 points of error and answers in under 0.1 ms. It makes the same recommendation as a 20,000-deal simulation 98.5% of the time.</li>
             </ul>
-            <h4>Reading the table</h4>
+            <h4>Engineering</h4>
             <ul class="points">
-              <li>The first reader used color masks and template matching. Matching only the rank and suit symbols spread similarity scores apart, from 0.82–0.96 to 0.12–0.77, which made right and wrong matches easy to tell apart. It also cut the templates needed from 52 to 17.</li>
-              <li>A PyTorch CNN with separate rank and suit heads now does the reading. It’s trained on augmented synthetic images and benchmarked against the OpenCV baseline.</li>
-              <li>Temperature scaling and conformal prediction let the CNN abstain instead of guessing. Unclear cards go to the user for review.</li>
+              <li>ONNX export, plus an INT8 version that is 4× smaller and 2× faster, run on CPU through ONNX Runtime.</li>
+              <li>A one-command evaluation tool with separate dev and held-out splits and a seeded stress test. CI runs it on every push, so a confident misread fails the build.</li>
+              <li>166 pytest tests in Windows CI, a DVC training pipeline, and an installable Python package with a command-line advisor.</li>
             </ul>
-            <h4>Making it fast and shippable</h4>
+            <h4>Status and limits</h4>
             <ul class="points">
-              <li>A neural approximation of the equity engine that runs 150× faster, within 1.2 points MAE.</li>
-              <li>ONNX export with INT8 quantization, run with ONNX Runtime.</li>
-              <li>Windows CI with accuracy checks.</li>
+              <li>The card reader and the advisor work on their own today. A hotkey desktop panel that connects them is planned for v2.0.</li>
+              <li>Only seven different real cards have been available to test. That shows the approach transfers, but it doesn’t measure accuracy across the whole deck.</li>
             </ul>
           </details>
           <ul class="tags" aria-label="Tools">
-            <li>Python</li><li>PyTorch</li><li>OpenCV</li><li>ONNX Runtime</li><li>pytest</li><li>GitHub Actions</li>
+            <li>Python</li><li>PyTorch</li><li>OpenCV</li><li>ONNX Runtime</li><li>NumPy</li><li>pytest</li><li>GitHub Actions</li>
           </ul>
-          <p class="links"><a href="https://github.com/addiegregory/RDR2-Poker-Advisor" target="_blank" rel="noopener">Code on GitHub</a></p>
+          <p class="links"><a href="https://github.com/addiegregory/vision-decision-engine" target="_blank" rel="noopener">Code on GitHub</a></p>
         </article>
 
         <article class="project">
@@ -266,27 +284,27 @@
           </div>
           <div class="sk-row" role="row">
             <span role="rowheader">Deep learning and NLP</span>
-            <span role="cell">PyTorch CNNs <em>(poker)</em>; DistilBERT fine-tuning and sentence-transformers <em>(spam filter)</em>; MLPs <em>(letter recognition)</em>; CNNs and AutoKeras on HiPerGator <em>(sea turtle)</em></span>
+            <span role="cell">PyTorch CNNs, knowledge distillation, INT8 quantization <em>(poker)</em>; DistilBERT fine-tuning and sentence-transformers <em>(spam filter)</em>; MLPs <em>(letter recognition)</em>; CNNs and AutoKeras on HiPerGator <em>(sea turtle)</em></span>
             <span role="cell">RNNs, autoencoders, transformers, embeddings, RAG, LLM evaluation</span>
           </div>
           <div class="sk-row" role="row">
             <span role="rowheader">Computer vision</span>
-            <span role="cell">OpenCV, template matching, color masks, synthetic augmentation, calibration, conformal prediction <em>(poker)</em>; image preprocessing <em>(letter recognition)</em>; image annotation <em>(sea turtle)</em>; binary image I/O and pixel operations <em>(TGA)</em></span>
+            <span role="cell">OpenCV, Pillow, template matching, synthetic data generation, data augmentation, calibration, conformal prediction <em>(poker)</em>; image preprocessing <em>(letter recognition)</em>; image annotation <em>(sea turtle)</em>; binary image I/O and pixel operations <em>(TGA)</em></span>
             <span role="cell">ml5.js real-time models</span>
           </div>
           <div class="sk-row" role="row">
             <span role="rowheader">Evaluation</span>
-            <span role="cell">Precision, recall, F1, PR curves, leakage checks, domain-shift testing <em>(spam filter)</em>; calibration error, risk-coverage curves, reliability diagrams <em>(poker)</em>; confusion matrices and loss curves <em>(letter recognition)</em></span>
+            <span role="cell">Precision, recall, F1, PR curves, leakage checks, domain-shift testing <em>(spam filter)</em>; baseline comparisons, temperature scaling, risk-controlled abstention, held-out typeface splits, seeded stress tests, model cards <em>(poker)</em>; confusion matrices and loss curves <em>(letter recognition)</em></span>
             <span role="cell">Hypothesis tests, ROC</span>
           </div>
           <div class="sk-row" role="row">
             <span role="rowheader">Deployment and MLOps</span>
-            <span role="cell">FastAPI, Docker, Streamlit, GitHub Actions CI, model cards, experiment logs <em>(spam filter)</em>; ONNX Runtime, INT8 quantization, DVC, Windows CI <em>(poker)</em>; UF HiPerGator HPC <em>(sea turtle)</em></span>
+            <span role="cell">FastAPI REST APIs, Docker, Streamlit, GitHub Actions CI, model cards, experiment logs <em>(spam filter)</em>; ONNX Runtime, DVC pipelines, Windows CI, Python packaging <em>(poker)</em>; UF HiPerGator HPC <em>(sea turtle)</em></span>
             <span role="cell"></span>
           </div>
           <div class="sk-row" role="row">
             <span role="rowheader">Software engineering</span>
-            <span role="cell">Python, C++, MATLAB, Git and GitHub, releases, pytest, Ruff, CMake, Make, object-oriented design, command-line tools, Jupyter, pandas, NumPy, Matplotlib</span>
+            <span role="cell">Python, C++, MATLAB, Git and GitHub, releases, pytest, Ruff, CMake, Make, object-oriented design, command-line tools, Jupyter, pandas, NumPy vectorization, Matplotlib, Claude Code</span>
             <span role="cell">Data structures and algorithms, JavaScript (p5.js)</span>
           </div>
           <div class="sk-row" role="row">
